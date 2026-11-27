@@ -1,0 +1,34 @@
+---
+const {index=0,size=140}=Astro.props;
+const base=import.meta.env.BASE_URL;
+const cast=[
+ ['橘猫','Sleepy cat','再睡五分钟…|喵，摸到了。|你写代码，我看着。','Five more minutes…|Purrr. That’s the spot.|You code. I supervise.','squish'],
+ ['窗口小猫','Window cat','让我看看你在做什么。|喵！发现你了。|今天也要好奇一点。','What are you building?|Peekaboo!|Stay curious.','peek'],
+ ['伸懒腰的小猫','Stretchy cat','伸个懒腰，继续！|起来走两步吧。|喵，休息一下。','Stretch, then carry on!|Time for a little walk.|Take a tiny break.','squish'],
+ ['鲸鱼帽少女','Whale hoodie girl','今天做点什么？|灵感冒泡了！|一起把想法做出来。','What shall we build?|An idea is bubbling up!|Let’s make it real.','hop'],
+ ['长发程序员','Coding whale girl','让我想一想…|找到思路了！|写完记得测试。','Let me think…|I’ve got an idea!|Remember to test it.','peek'],
+ ['双辫鲸鱼娘','Waving whale girl','嗨，又见面啦！|准备出发！|一起探索下一页。','Hey, good to see you!|Ready to explore!|On to the next page.','wave'],
+ ['抱猫写代码的鲸鱼娘','Whale girl coding with a cat','键盘归我，膝盖归猫。|搭档已经睡着了。|慢慢来，也会做出来。','My keyboard. The cat’s lap.|My teammate is asleep.|One small step at a time.','peek'],
+ ['鲸鱼娘与好奇猫咪','Whale girl with a curious cat','尾巴不是猫玩具！|好吧，只能玩一下。|休息一下再出发。','That tail is not a cat toy!|Okay, just a little.|A little break, then onward.','wave']
+];
+const [zh,en,linesZh,linesEn,motion]=cast[index];
+---
+<div class="page-companion" style={`--pet-size:${size}px`} data-lines-zh={linesZh} data-lines-en={linesEn} data-motion={motion}>
+ <button type="button" class="companion-touch" aria-label={`${zh}，点击互动 / Play with ${en}`} title="点击互动 / Click to play"><span class="companion-sprite" aria-hidden="true" style={`background-image:url('${base}images/pixel-companions-transparent.png');background-position:${index%4/3*100}% ${index<4?0:100}%`}></span></button>
+ <span class="companion-bubble" role="status" aria-live="polite" aria-atomic="true"></span>
+</div>
+<script>
+const timers=new WeakMap<HTMLElement,ReturnType<typeof setTimeout>>();
+for(const pet of document.querySelectorAll<HTMLElement>('.page-companion')){
+ let count=0;
+ const button=pet.querySelector<HTMLButtonElement>('button')!;
+ const bubble=pet.querySelector<HTMLElement>('.companion-bubble')!;
+ button.addEventListener('click',()=>{
+  const lines=(document.documentElement.lang==='zh'?pet.dataset.linesZh:pet.dataset.linesEn)!.split('|');
+  bubble.textContent=lines[count++%lines.length];
+  pet.classList.remove('reacting');void pet.offsetWidth;pet.classList.add('reacting','speaking');
+  clearTimeout(timers.get(pet));
+  timers.set(pet,setTimeout(()=>{pet.classList.remove('speaking','reacting');bubble.textContent='';},3200));
+ });
+}
+</script>

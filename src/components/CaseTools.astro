@@ -1,0 +1,21 @@
+<nav class="case-nav" aria-label="Project chapters"><span class="chapter-label"><span lang="en">ON THIS PAGE</span><span lang="zh">案例导览</span></span><div class="chapter-links"></div></nav>
+<dialog class="image-dialog" aria-label="Screenshot preview"><div class="dialog-toolbar"><p id="image-caption"></p><button class="close-image" autofocus><span lang="en">Close</span><span lang="zh">关闭</span><kbd>Esc</kbd></button></div><div class="image-scroll"><img alt=""/></div></dialog>
+<script>
+const navigation=document.querySelector('.chapter-links');
+const chapters=[['overview','Overview','概览'],['implementation','Build','实现'],['detail-3','Results','结果'],['design','Design','设计'],['screenshots','Screens','界面']];
+const sections:HTMLElement[]=[];
+for(const [id,en,zh] of chapters){const section=document.getElementById(id);if(!section)continue;sections.push(section);const a=document.createElement('a');a.href=`#${id}`;const english=document.createElement('span');english.lang='en';english.textContent=en;const chinese=document.createElement('span');chinese.lang='zh';chinese.textContent=zh;a.append(english,chinese);navigation?.append(a);}
+const links=[...document.querySelectorAll<HTMLAnchorElement>('.chapter-links a')];
+function highlight(){const active=sections.filter(s=>s.getBoundingClientRect().top<=180).at(-1)??sections[0];links.forEach(a=>{if(a.hash===`#${active?.id}`)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});}
+let scheduled=false;window.addEventListener('scroll',()=>{if(!scheduled){scheduled=true;requestAnimationFrame(()=>{highlight();scheduled=false;});}},{passive:true});highlight();
+const dialog=document.querySelector<HTMLDialogElement>('.image-dialog')!;
+const image=dialog.querySelector<HTMLImageElement>('img')!;
+let trigger:HTMLElement|null=null;
+for(const img of document.querySelectorAll<HTMLImageElement>('main figure img')){
+ const enclosing=img.closest('a');
+ const button=document.createElement('button');button.className='zoom-image';button.type='button';button.setAttribute('aria-label',`View screenshot / 放大截图: ${img.alt}`);
+ if(enclosing){enclosing.replaceWith(button);button.append(img);}else{img.replaceWith(button);button.append(img);}
+ button.addEventListener('click',()=>{trigger=button;image.src=img.currentSrc||img.src;image.alt=img.alt;const caption=img.closest('figure')?.querySelector('figcaption');const label=document.getElementById('image-caption')!;label.innerHTML=caption?.innerHTML||'';dialog.showModal();document.body.classList.add('modal-open');});
+}
+const close=()=>dialog.close();dialog.querySelector('.close-image')?.addEventListener('click',close);dialog.addEventListener('click',e=>{if(e.target===dialog)close();});dialog.addEventListener('close',()=>{document.body.classList.remove('modal-open');trigger?.focus();});
+</script>

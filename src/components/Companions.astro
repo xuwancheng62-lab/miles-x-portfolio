@@ -1,0 +1,21 @@
+---
+const base=import.meta.env.BASE_URL;
+const groups=[
+ {en:'Cats',zh:'猫咪小队',kind:'cats',items:[
+ {en:'One more nap',zh:'再睡五分钟',alt:'Sleeping orange tabby / 睡觉的橘猫',x:244,y:116,w:263,h:187},
+ {en:'Window watcher',zh:'窗口观察员',alt:'Cream cat peeking from a green window / 从绿窗探头的奶油猫',x:568,y:82,w:263,h:227},
+ {en:'Stretch break',zh:'伸个懒腰',alt:'Stretching charcoal cat / 伸懒腰的灰猫',x:884,y:111,w:318,h:192}]},
+ {en:'Whale girls',zh:'鲸鱼娘小队',kind:'girls',items:[
+ {en:'Whale hoodie',zh:'鲸鱼帽',alt:'Blue-haired girl in a whale hat / 戴鲸鱼帽的蓝发少女',x:231,y:330,w:263,h:457},
+ {en:'Code companion',zh:'长发程序员',alt:'Long-haired whale girl holding a laptop / 抱着电脑的长发鲸鱼娘',x:511,y:340,w:308,h:449},
+ {en:'Hello, explorer',zh:'卫衣双辫',alt:'Whale girl waving in a hoodie / 穿卫衣挥手的双辫鲸鱼娘',x:839,y:338,w:302,h:450}]},
+ {en:'Better together',zh:'一起摸鱼，一起写代码',kind:'together',items:[
+ {en:'Code & cat naps',zh:'你写代码，我睡觉',alt:'Whale girl coding with a sleeping orange cat on her lap / 鲸鱼娘写代码，橘猫在腿上睡觉',x:207,y:863,w:448,h:413},
+ {en:'A curious little friend',zh:'你的尾巴借我玩玩',alt:'Cream cat reaching for the whale-tail backpack / 奶油猫伸爪够鲸尾背包',x:678,y:864,w:509,h:414}]}
+];
+---
+<section id="companions" class="companions">
+ <div class="section-head"><h2><span lang="en">Pixel companions</span><span lang="zh">像素小伙伴</span></h2><span class="muted">CAT / CODE / CHILL</span></div>
+ <p class="companions-intro"><span lang="en">A little company between projects.</span><span lang="zh">写代码之外，也留一点可爱。</span></p>
+ {groups.map(group=><div class={`companion-group ${group.kind}`}><h3><span lang="en">{group.en}</span><span lang="zh">{group.zh}</span></h3><div class="companion-grid">{group.items.map(item=><figure class="companion-card"><div class="companion-art"><div class="companion-crop" style={`aspect-ratio:${item.w}/${item.h};--crop-width:${item.w}px`}><img src={`${base}images/pixel-companions.png`} width="1217" height="1293" alt={item.alt} loading="lazy" decoding="async" style={`width:${1217/item.w*100}%;left:${-item.x/item.w*100}%;top:${-item.y/item.h*100}%`}/></div></div><figcaption><span lang="en">{item.en}</span><span lang="zh">{item.zh}</span></figcaption></figure>)}</div></div>)}
+</section>
