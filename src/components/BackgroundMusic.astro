@@ -1,0 +1,58 @@
+---
+const base = import.meta.env.BASE_URL;
+---
+<div class="bgm-player">
+  <audio id="bgm-audio" src={`${base}audio/qiulong.mp3`} loop preload="none"></audio>
+  <button id="bgm-toggle" type="button" aria-pressed="false" aria-label="播放背景音乐 / Play background music" title="囚笼">
+    <span class="bgm-notes" aria-hidden="true">♫</span>
+    <span>BGM</span><span class="bgm-state" aria-hidden="true">▶</span>
+  </button>
+</div>
+<style>
+  .bgm-player{position:fixed;right:20px;bottom:20px;z-index:50}
+  #bgm-toggle{display:flex;align-items:center;gap:9px;min-height:44px;padding:8px 13px;background:#faf9f4;color:#304c3b;border:2px solid #304c3b;box-shadow:3px 3px 0 #a9bf9e;font:700 14px monospace;cursor:pointer}
+  #bgm-toggle:hover{background:#e1ecd6}
+  #bgm-toggle:focus-visible{outline:3px solid #304c3b;outline-offset:5px}
+  .bgm-notes{font-size:22px;line-height:1}
+  #bgm-toggle[aria-pressed="true"] .bgm-notes{animation:music-bounce 1s steps(2,end) infinite}
+  @keyframes music-bounce{50%{transform:translateY(-3px)}}
+  @media(max-width:600px){.bgm-player{right:12px;bottom:max(12px,env(safe-area-inset-bottom))}}
+  @media(prefers-reduced-motion:reduce){.bgm-notes{animation:none!important}}
+</style>
+<script>
+  const audio = document.querySelector<HTMLAudioElement>('#bgm-audio')!;
+  const toggle = document.querySelector<HTMLButtonElement>('#bgm-toggle')!;
+  const state = toggle.querySelector('.bgm-state')!;
+  audio.volume = 0.25;
+  const save = () => {
+    try { sessionStorage.setItem('miles-bgm', JSON.stringify({playing:!audio.paused,time:audio.currentTime})); } catch {}
+  };
+  const sync = () => {
+    const playing = !audio.paused;
+    toggle.setAttribute('aria-pressed', String(playing));
+    toggle.setAttribute('aria-label', playing ? '暂停背景音乐 / Pause background music' : '播放背景音乐 / Play background music');
+    state.textContent = playing ? 'Ⅱ' : '▶';
+    save();
+  };
+  toggle.addEventListener('click', async () => {
+    if (!audio.paused) { audio.pause(); return; }
+    try { await audio.play(); } catch { sync(); }
+  });
+  audio.addEventListener('play',sync);
+  audio.addEventListener('pause',sync);
+  window.addEventListener('pagehide',save);
+  // Resume only after the visitor has chosen to play music in this session.
+  try {
+    const saved = JSON.parse(sessionStorage.getItem('miles-bgm') || 'null');
+    if (saved && Number.isFinite(saved.time)) audio.currentTime = saved.time;
+    if (saved?.playing) audio.play().catch(() => sync());
+  } catch {}
+  // Keep the project demo audible without competing background music.
+  document.querySelectorAll('video').forEach(video => {
+    let resume = false;
+    video.addEventListener('play', () => { resume = !audio.paused; audio.pause(); });
+    const restore = () => { if (resume) { resume = false; audio.play().catch(() => sync()); } };
+    video.addEventListener('pause',restore);
+    video.addEventListener('ended',restore);
+  });
+</script>
