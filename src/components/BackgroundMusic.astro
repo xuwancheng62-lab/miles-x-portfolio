@@ -2,7 +2,7 @@
 const base = import.meta.env.BASE_URL;
 ---
 <div class="bgm-player">
-  <audio id="bgm-audio" src={`${base}audio/qiulong.mp3`} loop preload="none"></audio>
+  <audio id="bgm-audio" src={`${base}audio/qiulong.mp3`} loop preload="auto"></audio>
   <button id="bgm-toggle" type="button" aria-pressed="false" aria-label="播放背景音乐 / Play background music" title="囚笼">
     <span class="bgm-notes" aria-hidden="true">♫</span>
     <span>BGM</span><span class="bgm-state" aria-hidden="true">▶</span>
@@ -24,8 +24,10 @@ const base = import.meta.env.BASE_URL;
   const toggle = document.querySelector<HTMLButtonElement>('#bgm-toggle')!;
   const state = toggle.querySelector('.bgm-state')!;
   audio.volume = 0.25;
+  let enabled = true;
+  let awaitingGesture = false;
   const save = () => {
-    try { sessionStorage.setItem('miles-bgm', JSON.stringify({playing:!audio.paused,time:audio.currentTime})); } catch {}
+    try { sessionStorage.setItem('miles-bgm', JSON.stringify({playing:enabled,time:audio.currentTime})); } catch {}
   };
   const sync = () => {
     const playing = !audio.paused;
@@ -35,18 +37,30 @@ const base = import.meta.env.BASE_URL;
     save();
   };
   toggle.addEventListener('click', async () => {
-    if (!audio.paused) { audio.pause(); return; }
+    awaitingGesture = false;
+    enabled = audio.paused;
+    if (!enabled) { audio.pause(); save(); return; }
     try { await audio.play(); } catch { sync(); }
   });
   audio.addEventListener('play',sync);
   audio.addEventListener('pause',sync);
   window.addEventListener('pagehide',save);
-  // Resume only after the visitor has chosen to play music in this session.
+  // Default to playback, while preserving a visitor’s explicit pause choice.
   try {
     const saved = JSON.parse(sessionStorage.getItem('miles-bgm') || 'null');
     if (saved && Number.isFinite(saved.time)) audio.currentTime = saved.time;
-    if (saved?.playing) audio.play().catch(() => sync());
+    if (saved?.playing === false) enabled = false;
   } catch {}
+  if (enabled) audio.play().catch(() => { awaitingGesture = true; sync(); });
+  const startOnInteraction = (event: Event) => {
+    if (!awaitingGesture || !enabled) return;
+    if ((event.target as Element)?.closest?.('button, video')) return;
+    if (event instanceof KeyboardEvent && (event.metaKey || event.ctrlKey || event.altKey)) return;
+    awaitingGesture = false;
+    audio.play().catch(() => { awaitingGesture = true; sync(); });
+  };
+  document.addEventListener('click', startOnInteraction);
+  document.addEventListener('keydown', startOnInteraction);
   // Keep the project demo audible without competing background music.
   document.querySelectorAll('video').forEach(video => {
     let resume = false;
